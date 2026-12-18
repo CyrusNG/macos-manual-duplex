@@ -22,13 +22,20 @@ plain shell you can read.
 ## Install
 
 ```bash
-cd manual-duplex
+cd macos-manual-duplex
 chmod +x install.sh manual-duplex.sh
-./install.sh
+SOFTWARE= LANG=C bash install.sh
 ```
 
 The installer walks you through picking your printer and running a 2-sheet calibration.
 It never asks for a password — everything installs into your home folder.
+
+## Uninstall
+
+```bash
+cd macos-manual-duplex
+SOFTWARE= LANG=C bash install.sh --uninstall
+```
 
 ## Use
 
