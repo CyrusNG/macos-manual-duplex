@@ -1,3 +1,10 @@
+> [!NOTE]
+> #### **Why Forked from yasasalwis/macos-manual-duplex ?**
+>
+> - This project resolves an issue in the original implementation where odd and even pages were generated as separate PDFs and passed to CUPS with a `page-ranges` parameter, this caused the entire process to filter the pages twice, ultimately resulting in only half of the pages being printed.
+> - This project adds a `rotate_pdf_pages` function, which eliminates the need to manually rotate the paper 180° before placing it back into the paper tray for the second round of printing—you can simply put it back as is.
+> - This project adds `HP LaserJet Pro M1132 MFP` config example.
+
 # manual-duplex
 
 Two-sided printing on a Mac for printers with no duplexer — like the HP Smart Tank 510.
