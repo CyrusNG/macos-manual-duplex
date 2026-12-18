@@ -1,0 +1,4 @@
+How to use?
+1. Copy specific config to ~/.config/manual-duplex/
+2. Rename filename as 'config'
+3. Change PRINTER param in config file as your target printer name
