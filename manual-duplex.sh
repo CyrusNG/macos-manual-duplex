@@ -374,7 +374,7 @@ submit() {
   local f="$1" title="$2" ranges="$3"; shift 3
   local out jobid o
   local -a lpargs
-  lpargs=(-d "$PRINTER" -t "$title" -o "page-ranges=$ranges")
+  lpargs=(-d "$PRINTER" -t "$title" -o raw -o "page-ranges=$ranges")
 
   # Copies are handled here rather than by repeating the whole flow, so there is
   # only ever one flip. Collation is set explicitly because it must match across
