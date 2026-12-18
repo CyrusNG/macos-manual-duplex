@@ -666,6 +666,46 @@ JXA
 }
 
 
+
+rotate_pdf_pages() {
+  # rotate_pdf_pages <src> <dst> <page-ranges>
+  osascript -l JavaScript - "$1" "$2" "$3" 2>&1 <<'JXA'
+function run(argv) {
+  ObjC.import('Quartz');
+
+  var doc = $.PDFDocument.alloc.initWithURL(
+    $.NSURL.fileURLWithPath(argv[0])
+  );
+  if (!doc || doc.isNil()) return 'ERR cannot open source';
+
+  var count = Number(doc.pageCount);
+  var parts = String(argv[2]).split(',');
+  var pages = {};
+
+  for (var i = 0; i < parts.length; i++) {
+    var m = parts[i].trim().match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) return 'ERR invalid page range: ' + parts[i];
+
+    var first = Number(m[1]);
+    var last = m[2] ? Number(m[2]) : first;
+
+    if (first < 1 || last < first || last > count)
+      return 'ERR page range out of bounds';
+
+    for (var n = first; n <= last; n++) pages[n - 1] = true;
+  }
+
+  for (var k in pages) {
+    var page = doc.pageAtIndex(Number(k));
+    page.setRotation((Number(page.rotation) + 180) % 360);
+  }
+
+  if (!doc.writeToFile(argv[1])) return 'ERR write failed';
+  return 'OK';
+}
+JXA
+}
+
 # ---------------------------------------------------------------------------
 # Main duplex run
 # ---------------------------------------------------------------------------
@@ -833,7 +873,18 @@ Click Continue when the paper is loaded."
   budget=$(estimate_timeout "$(( $(count_in_ranges "$p2") * ${COPIES_N:-1} ))")
   log "pass 2: $(count_in_ranges "$p2") side(s) x ${COPIES_N:-1} copy/copies, allowing ${budget}s"
 
-  jobid=$(pass_submit "$pdf" "$title [$p2name]$label" "$p2" "$p2rev") || fail "The printer rejected the job. See the log for details."
+  local rotated_pdf="${TMPDIR:-/tmp}/manual-duplex-pass2-$$.pdf"
+  local rotate_result
+
+  rotate_result=$(rotate_pdf_pages "$pdf" "$rotated_pdf" "$p2")
+  if [ "$rotate_result" != "OK" ]; then
+    fail "Cannot rotate second-pass PDF: $rotate_result"
+  fi
+
+  jobid=$(pass_submit "$rotated_pdf" "$title [$p2name]$label" "$p2" "$p2rev")
+  local submit_status=$?
+  rm -f "$rotated_pdf"
+  [ "$submit_status" -eq 0 ] || fail "Second-pass submission failed" || fail "The printer rejected the job. See the log for details."
   open_print_queue
   wait_until_ready "$jobid" "$budget" || log "stopped while waiting for the second side"
 }
